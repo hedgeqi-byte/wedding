@@ -138,7 +138,7 @@ let began=false,opened=false;
 const env=$('env'),at=(ms,f)=>setTimeout(f,calm?0:ms);
 $('seal').onclick=()=>{if(began)return;began=true;play();env.classList.add('a1');spark(26);
  at(750,()=>{env.classList.add('a2');spark(60)});at(3000,()=>env.classList.add('a3'));
- at(5000,()=>{env.classList.add('gone');opened=true;$('mus').hidden=false;root.classList.remove('lock');$('main').inert=false;requestAnimationFrame(()=>$('stage').classList.add('open'))})};
+ at(5000,()=>{env.classList.add('gone');opened=true;$('mus').hidden=false;root.classList.remove('lock');$('main').inert=false;requestAnimationFrame(()=>$('stage').classList.add('open'));go(4200)})};
 
 // sparks and petals
 const cv=$('fx'),cx=cv.getContext('2d');let w,h,P=[],S=[];
@@ -159,6 +159,15 @@ const scr=()=>{const y=scrollY;if(y<1100&&!calm){$('court').style.transform=`tra
  const r=tl.getBoundingClientRect(),k=Math.min(1,Math.max(0,(innerHeight*.6-r.top)/r.height));bead.style.transform=`translateY(${46+k*(r.height-92)}px) rotate(${k*300}deg)`};
 addEventListener('scroll',scr,{passive:true});scr();
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+
+// auto-scroll: begins after the opening, waits while a guest touches the page, and stops for good if they scroll back up
+let auto=false,ay=0,last=0,idle,lastY=0,hand=false;
+const roll=t=>{if(!auto)return;const d=Math.min(50,t-last);last=t;const end=root.scrollHeight-innerHeight;ay=Math.min(end,ay+d/1000*innerHeight/10.5);scrollTo(0,ay);if(ay>=end-1){auto=false;return}requestAnimationFrame(roll)};
+const go=ms=>{clearTimeout(idle);idle=setTimeout(()=>{if(auto||calm||!opened)return;hand=false;auto=true;ay=scrollY;last=performance.now();requestAnimationFrame(roll)},ms)};
+const hold=e=>{if(!opened||calm||(e.type!=='wheel'&&e.target.closest?.('#mus')))return;auto=false;hand=true;lastY=Math.max(lastY,scrollY);clearTimeout(idle);if(!quit&&e.type!=='touchstart')go(4000)};let quit=false;
+['wheel','touchstart','touchend','touchcancel','keydown','mousedown'].forEach(k=>addEventListener(k,hold,{passive:true}));
+addEventListener('scroll',()=>{if(hand&&scrollY<lastY-80){quit=true;clearTimeout(idle)}lastY=hand?Math.max(lastY,scrollY):scrollY},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(!opened||quit)return;if(document.hidden){auto=false;clearTimeout(idle)}else go(1500)});
 
 const cells=$('clock').querySelectorAll('b'),count=()=>{let s=Math.max(0,(new Date(W.start)-Date.now())/1000|0);[s/86400|0,(s/3600|0)%24,(s/60|0)%60,s%60].forEach((v,i)=>cells[i].textContent=i?String(v).padStart(2,'0'):v)};count();setInterval(count,1000);
 
